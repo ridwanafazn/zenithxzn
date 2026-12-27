@@ -18,7 +18,8 @@ export async function middleware(request: NextRequest) {
   // 2. (Opsional/Advance) Verifikasi Token di Edge
   // Verifikasi penuh Firebase Admin SDK tidak support di Edge Runtime (Middleware).
   // Jadi kita hanya cek keberadaan cookie saja di sini.
-  // Validasi keamanan sebenarnya ("Is Token Valid?") dilakukan di Server Actions / Layout.
+  // Validasi keamanan sebenarnya ("Is Token Valid?") dilakukan di lib/session.ts
+  // (requireUser / requireAdmin), dipanggil oleh setiap Server Action dan layout admin.
 
   return NextResponse.next();
 }
@@ -31,5 +32,8 @@ export const config = {
     // Note: /onboarding mungkin perlu logika khusus (misal: boleh akses walau session null jika flow-nya beda)
     // Tapi amannya kita proteksi juga.
     "/onboarding/:path*", 
+    "/focus/:path*",
+    "/feedback/:path*",
+    "/admin-x9z/:path*",
   ],
 };

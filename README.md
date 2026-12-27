@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Environment Variables
+
+Isi di `.env.local` (lokal) dan di pengaturan project Vercel (production):
+
+| Variabel | Keterangan |
+|---|---|
+| `MONGODB_URI` | Koneksi MongoDB |
+| `NEXT_PUBLIC_FIREBASE_*` | Konfigurasi Firebase client, lihat `lib/firebase.ts` |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Service account Firebase. **Wajib**: tanpa ini login gagal |
+| `ADMIN_EMAILS` | Email yang boleh membuka `/admin-x9z/*`, pisahkan dengan koma. Kosong berarti tidak ada admin |
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

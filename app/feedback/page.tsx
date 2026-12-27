@@ -36,8 +36,6 @@ export default function FeedbackPage() {
     setLoading(true);
 
     const res = await submitFeedback({
-      userId: user.uid,
-      userEmail: user.email,
       category,
       rating,
       message,

@@ -4,9 +4,12 @@ import connectDB from "@/lib/db";
 import User from "@/lib/models/User";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/session";
 
 // --- 1. Cek Status User (Untuk Dashboard & Auth) ---
-export async function checkUserStatus(uid: string) {
+export async function checkUserStatus() {
+  const { uid } = await requireUser();
+
   try {
     await connectDB();
     const user = await User.findOne({ uid })
@@ -21,27 +24,9 @@ export async function checkUserStatus(uid: string) {
   }
 }
 
-// --- 2. Create or Update User (Untuk Google Login) ---
-export async function createOrUpdateUser(userData: any) {
-  try {
-    await connectDB();
-    const existingUser = await User.findOne({ uid: userData.uid });
-    
-    if (!existingUser) {
-      await User.create(userData);
-    } else {
-      await User.updateOne({ uid: userData.uid }, { updatedAt: new Date() });
-    }
-    return { success: true };
-  } catch (error) {
-    console.error("Error creating user:", error);
-    return { success: false, error: "Failed to sync user" };
-  }
-}
-
 // --- 3. Submit Onboarding (UPDATED: Location Support) ---
 export async function submitOnboarding(formData: FormData) {
-  const uid = formData.get("uid") as string;
+  const { uid } = await requireUser();
   const nickname = formData.get("nickname") as string;
   const gender = formData.get("gender") as string;
   
@@ -50,7 +35,7 @@ export async function submitOnboarding(formData: FormData) {
   const lng = formData.get("lng");
   const city = formData.get("city");
 
-  if (!uid || !nickname || !gender) {
+  if (!nickname || !gender) {
     throw new Error("Data tidak lengkap");
   }
 
@@ -96,7 +81,9 @@ export async function submitOnboarding(formData: FormData) {
 }
 
 // --- 4. Simpan Habit & Preferences (Untuk Settings) ---
-export async function saveAllHabits(uid: string, data: any) {
+export async function saveAllHabits(data: any) {
+  const { uid } = await requireUser();
+
   try {
     await connectDB();
     const { _isMenstruating, ...realHabits } = data;
@@ -125,12 +112,14 @@ export async function saveAllHabits(uid: string, data: any) {
 }
 
 // === 5. UPDATE USER PROFILE ===
-export async function updateUserProfile(uid: string, data: {
+export async function updateUserProfile(data: {
     displayName: string;
     username: string;
     gender: string;
     photoURL: string;
 }) {
+    const { uid } = await requireUser();
+
     try {
         await connectDB();
 

@@ -27,6 +27,7 @@ import {
 import TrackerList from "@/components/tracker/TrackerList";
 import { checkUserStatus, updateUserProfile } from "@/actions/user";
 import { getDailyLog } from "@/actions/log";
+import { deleteSession } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import { MASTER_HABITS } from "@/lib/constants";
 
@@ -101,7 +102,7 @@ export default function DashboardPage() {
       setUser(currentUser);
       
       try {
-        const userData = await checkUserStatus(currentUser.uid);
+        const userData = await checkUserStatus();
         if (!userData || !userData.onboardingCompleted) {
           router.push("/onboarding");
           return;
@@ -135,7 +136,7 @@ export default function DashboardPage() {
     const fetchDailyData = async () => {
         try {
             const [logData, timings] = await Promise.all([
-                getDailyLog(user.uid, selectedDateStr),
+                getDailyLog(selectedDateStr),
                 dbUser.location ? fetchKemenagPrayerTimes(dbUser.location.lat, dbUser.location.lng, selectedDateStr) : Promise.resolve(null)
             ]);
 
@@ -178,7 +179,9 @@ export default function DashboardPage() {
   };
 
   const handleLogout = async () => {
+    // signOut dulu: selama masih login di Firebase, halaman login akan membuat ulang session
     await signOut(auth);
+    await deleteSession();
     router.push("/auth/login");
   };
 
@@ -193,7 +196,7 @@ export default function DashboardPage() {
     setSaveLoading(true);
     setSaveError("");
 
-    const res = await updateUserProfile(user.uid, editForm);
+    const res = await updateUserProfile(editForm);
 
     if (res.success) {
         setIsEditing(false);

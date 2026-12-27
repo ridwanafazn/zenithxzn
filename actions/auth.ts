@@ -3,20 +3,22 @@
 import connectDB from "@/lib/db";
 import User from "@/lib/models/User";
 import { cookies } from "next/headers";
+import { createSessionCookie } from "@/lib/auth-admin";
+import { requireUser, SESSION_COOKIE } from "@/lib/session";
 
-// 1. ACTION BARU: Create Session (Mencetak Cookie)
+const SESSION_MAX_AGE = 60 * 60 * 24 * 5; // 5 Hari (detik)
+
+// 1. Create Session: tukar ID token Firebase menjadi session cookie yang terverifikasi
 export async function createSession(idToken: string) {
-  // PENTING: Di Next.js 15+, cookies() me-return Promise.
-  // Kita wajib menggunakan 'await cookies()' sebelum melakukan set/get/delete.
-  const cookieStore = await cookies();
+  // Throw jika token palsu/kedaluwarsa, sehingga cookie tidak pernah dibuat
+  const sessionCookie = await createSessionCookie(idToken, SESSION_MAX_AGE * 1000);
 
-  // Set cookie '__session' (Nama standar agar kompatibel)
-  // HttpOnly: Tidak bisa dibaca JS browser (Aman dari XSS)
-  // Secure: Hanya jalan di HTTPS (Localhost otomatis dikecualikan)
-  cookieStore.set("__session", idToken, {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE, sessionCookie, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 5, // 5 Hari
+    sameSite: "lax",
+    maxAge: SESSION_MAX_AGE,
     path: "/",
   });
 
@@ -26,31 +28,20 @@ export async function createSession(idToken: string) {
 // 2. ACTION BARU: Logout (Hapus Cookie)
 export async function deleteSession() {
   const cookieStore = await cookies();
-  cookieStore.delete("__session");
+  cookieStore.delete(SESSION_COOKIE);
 }
 
-// 3. Sync User (Kode Lama, tetap dipertahankan & aman)
-export async function syncUser(userData: {
-  uid: string;
-  email: string | null;
-  displayName: string | null;
-  photoURL: string | null;
-}) {
+// 3. Sync User: identitas diambil dari session, bukan dari client
+export async function syncUser() {
+  const { uid, email, name } = await requireUser();
+
   try {
     await connectDB();
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { photoURL, ...userDataWithoutPhoto } = userData;
-
-    // Upsert: Update jika ada, Create jika belum ada
+    // photoURL Google sengaja tidak disimpan agar tidak menimpa avatar Dicebear
     const user = await User.findOneAndUpdate(
-      { uid: userData.uid },
-      {
-        uid: userData.uid,
-        email: userData.email,
-        displayName: userData.displayName,
-        // photoURL: userData.photoURL,  <-- INI DIHAPUS AGAR TIDAK MENIMPA AVATAR DICEBEAR
-      },
+      { uid },
+      { uid, email, displayName: name },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 

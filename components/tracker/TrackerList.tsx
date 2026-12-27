@@ -52,7 +52,6 @@ export default function TrackerList({
   const safeLocation = safeUserData.location || { lat: -6.2088, lng: 106.8456 };
   const safePrefs = safeUserData.preferences || {};
   const safeGender = safeUserData.gender || "male";
-  const safeUid = safeUserData.uid || "guest";
   const safeLog = dailyLog || {};
   
   const finalHijriOffset = (safeUserData.hijriOffset || 0) + systemOffset;
@@ -156,7 +155,6 @@ export default function TrackerList({
                   <HabitItem
                     key={`${date}-${habit.id}`}
                     habit={displayHabit}
-                    userId={safeUid} 
                     date={date}
                     isCompleted={isCompleted}
                     currentCount={currentCount}
@@ -209,7 +207,6 @@ export default function TrackerList({
                         <HabitItem
                             key={`${date}-${habit.id}-flex`}
                             habit={habit}
-                            userId={safeUid} 
                             date={date}
                             isCompleted={isCompleted}
                             currentCount={currentCount}

@@ -9,10 +9,9 @@ import { cn } from "@/lib/utils";
 interface FocusCounterProps {
   habit: any;
   initialCount: number;
-  userId: string;
 }
 
-export default function FocusCounter({ habit, initialCount, userId }: FocusCounterProps) {
+export default function FocusCounter({ habit, initialCount }: FocusCounterProps) {
   const router = useRouter();
   const [count, setCount] = useState(initialCount);
   const [isSaving, setIsSaving] = useState(false);
@@ -60,7 +59,7 @@ export default function FocusCounter({ habit, initialCount, userId }: FocusCount
     const date = new Date().toISOString().split("T")[0];
     
     try {
-        await updateCounter(userId, date, habit.id, count);
+        await updateCounter(date, habit.id, count);
         router.push("/dashboard");
     } catch (error) {
         console.error("Gagal menyimpan", error);

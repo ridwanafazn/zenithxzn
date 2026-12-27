@@ -46,8 +46,8 @@ export default function HistoryPage() {
       }
       
       const [historyData, dbUser] = await Promise.all([
-        getHistoryLogs(currentUser.uid, year),
-        checkUserStatus(currentUser.uid)
+        getHistoryLogs(year),
+        checkUserStatus()
       ]);
 
       setLogs(historyData);

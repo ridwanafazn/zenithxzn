@@ -8,7 +8,6 @@ import { Loader2, MapPin, CheckCircle } from "lucide-react"; // Tambah Icon
 import { getCityFromCoords } from "@/lib/utils"; // Import Utils Baru
 
 export default function OnboardingPage() {
-  const [uid, setUid] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -19,7 +18,6 @@ export default function OnboardingPage() {
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (user) {
-        setUid(user.uid);
         setLoading(false);
       } else {
         router.push("/auth/login");
@@ -73,8 +71,6 @@ export default function OnboardingPage() {
         </div>
 
         <form action={submitOnboarding} className="space-y-6 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
-          <input type="hidden" name="uid" value={uid} />
-          
           {/* --- Hidden Inputs untuk Kirim Data Lokasi ke Server --- */}
           {location && (
             <>

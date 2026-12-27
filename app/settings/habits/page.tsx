@@ -52,7 +52,7 @@ export default function HabitMarketplacePage() {
         router.push("/auth/login");
         return;
       }
-      const dbUser = await checkUserStatus(user.uid);
+      const dbUser = await checkUserStatus();
       if (!dbUser) {
         router.push("/onboarding");
         return;
@@ -78,7 +78,7 @@ export default function HabitMarketplacePage() {
     setIsSaving(true);
     
     // Kirim data habit + status menstruasi ke server
-    await saveAllHabits(userData.uid, { ...draftHabits, _isMenstruating: isMenstruating });
+    await saveAllHabits({ ...draftHabits, _isMenstruating: isMenstruating });
     
     setTimeout(() => {
         router.refresh();
