@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 
 interface HabitItemProps {
   habit: DynamicHabit; 
-  userId: string;
   date: string;
   isCompleted: boolean;
   currentCount?: number;
@@ -27,7 +26,6 @@ const formatDateLocal = (date: Date) => {
 
 export default function HabitItem({ 
   habit, 
-  userId, 
   date, 
   isCompleted, 
   currentCount = 0,
@@ -123,7 +121,7 @@ export default function HabitItem({
     setTimeout(() => setAnimatePop(false), 300);
     setLoading(true);
     
-    const res = await toggleHabit(userId, date, habit.id);
+    const res = await toggleHabit(date, habit.id);
     if (!res.success) setDone(!newState); 
     setLoading(false);
   };
@@ -136,7 +134,7 @@ export default function HabitItem({
     onCountChange(newCount);
     
     setCount(newCount);
-    await updateCounter(userId, date, habit.id, newCount);
+    await updateCounter(date, habit.id, newCount);
   };
 
   const progressPercent = habit.target ? Math.min(100, (count / habit.target) * 100) : 0;

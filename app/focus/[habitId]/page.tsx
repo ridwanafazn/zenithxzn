@@ -22,7 +22,6 @@ export default function FocusPage({ params }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [habit, setHabit] = useState<any>(null);
   const [initialCount, setInitialCount] = useState(0);
-  const [userId, setUserId] = useState<string | null>(null);
   const router = useRouter();
 
   // 1. Validasi Habit ID
@@ -43,11 +42,10 @@ export default function FocusPage({ params }: PageProps) {
                 router.push("/auth/login");
                 return;
             }
-            setUserId(user.uid);
 
             // Ambil Log Hari Ini
             const date = new Date().toISOString().split("T")[0];
-            const log = await getDailyLog(user.uid, date);
+            const log = await getDailyLog(date);
             
             // Set hitungan awal (resume progress jika sudah pernah isi hari ini)
             if (log && log.counters && log.counters[habitId]) {
@@ -91,7 +89,6 @@ export default function FocusPage({ params }: PageProps) {
             <FocusCounter 
                 habit={habit} 
                 initialCount={initialCount} 
-                userId={userId!} 
             />
         </div>
     </div>

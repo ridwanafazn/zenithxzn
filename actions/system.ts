@@ -3,10 +3,13 @@
 import connectDB from "@/lib/db";
 import SystemSetting from "@/lib/models/SystemSetting";
 import { revalidatePath } from "next/cache";
+import { requireAdmin, requireUser } from "@/lib/session";
 
 const HIJRI_OFFSET_KEY = "global_hijri_offset";
 
 export async function getGlobalHijriOffset(): Promise<number> {
+  await requireUser();
+
   try {
     await connectDB();
     const setting = await SystemSetting.findOne({ key: HIJRI_OFFSET_KEY }).lean();
@@ -19,6 +22,8 @@ export async function getGlobalHijriOffset(): Promise<number> {
 }
 
 export async function updateGlobalHijriOffset(offset: number) {
+  await requireAdmin();
+
   try {
     if (offset < -3 || offset > 3) {
         return { success: false, message: "Offset tidak valid (Max +/- 3 hari)" };
@@ -40,6 +45,8 @@ export async function updateGlobalHijriOffset(offset: number) {
 
 // --- NEW: FETCH JADWAL DARI API KEMENAG ---
 export async function fetchKemenagPrayerTimes(lat: number, lng: number, dateISO: string) {
+  await requireUser();
+
   try {
     const d = new Date(dateISO);
     // Format Aladhan API: DD-MM-YYYY

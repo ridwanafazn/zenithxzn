@@ -54,12 +54,7 @@ export default function LoginPage() {
       await createSession(token);
 
       // 3. Simpan data ke MongoDB
-      await syncUser({
-        uid: result.user.uid,
-        email: result.user.email,
-        displayName: result.user.displayName,
-        photoURL: result.user.photoURL,
-      });
+      await syncUser();
 
       // 4. Masuk
       router.push("/dashboard");

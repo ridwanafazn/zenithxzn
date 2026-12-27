@@ -4,9 +4,11 @@ import connectDB from "@/lib/db";
 import DailyLog from "@/lib/models/DailyLog";
 // Hapus MASTER_HABITS import jika tidak dipakai untuk validasi jam server lagi
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/session";
 
 // 1. AMBIL LOG HARIAN
-export async function getDailyLog(uid: string, date: string) {
+export async function getDailyLog(date: string) {
+  const { uid } = await requireUser();
   try {
     await connectDB();
     const log = await DailyLog.findOne({ userId: uid, date: date }).lean();
@@ -25,7 +27,8 @@ export async function getDailyLog(uid: string, date: string) {
 }
 
 // 2. TOGGLE CHECKLIST
-export async function toggleHabit(uid: string, date: string, habitId: string) {
+export async function toggleHabit(date: string, habitId: string) {
+  const { uid } = await requireUser();
   try {
     // --- V2 CHANGE: HAPUS VALIDASI WAKTU SERVER (TIMEZONE BUG) ---
     // Alasan: Server Vercel pakai UTC. Validasi "currentHour < startHour"
@@ -33,8 +36,6 @@ export async function toggleHabit(uid: string, date: string, habitId: string) {
     // Validasi waktu sebaiknya dilakukan di UI (Client Side) untuk UX, 
     // Server trust client untuk habit log (kecuali aplikasi kompetitif/ranking).
     
-    if (!uid) throw new Error("Unauthorized");
-
     await connectDB();
     
     // Gunakan Atomic Update (findOneAndUpdate with upsert) untuk race-condition safety
@@ -71,10 +72,9 @@ export async function toggleHabit(uid: string, date: string, habitId: string) {
 }
 
 // 3. UPDATE COUNTER
-export async function updateCounter(uid: string, date: string, habitId: string, value: number) {
+export async function updateCounter(date: string, habitId: string, value: number) {
+  const { uid } = await requireUser();
   try {
-    if (!uid) throw new Error("Unauthorized");
-    
     await connectDB();
     
     await DailyLog.findOneAndUpdate(
@@ -96,7 +96,8 @@ export async function updateCounter(uid: string, date: string, habitId: string, 
 }
 
 // 4. AMBIL HISTORY TAHUNAN
-export async function getHistoryLogs(uid: string, year: number) {
+export async function getHistoryLogs(year: number) {
+  const { uid } = await requireUser();
   try {
     await connectDB();
     const logs = await DailyLog.find({

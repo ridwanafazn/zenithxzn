@@ -2,19 +2,25 @@
 
 import connectDB from "@/lib/db";
 import Feedback from "@/lib/models/Feedback";
-import { revalidatePath } from "next/cache";
+import { requireAdmin, requireUser } from "@/lib/session";
 
 // 1. KIRIM FEEDBACK
 export async function submitFeedback(data: {
-  userId: string;
-  userEmail?: string;
   category: string;
   rating: number;
   message: string;
 }) {
+  const { uid, email } = await requireUser();
+
   try {
     await connectDB();
-    await Feedback.create(data);
+    await Feedback.create({
+      userId: uid,
+      userEmail: email,
+      category: data.category,
+      rating: data.rating,
+      message: data.message,
+    });
     return { success: true };
   } catch (error) {
     console.error("Gagal submit feedback:", error);
@@ -24,6 +30,8 @@ export async function submitFeedback(data: {
 
 // 2. AMBIL SEMUA LIST (Untuk Admin)
 export async function getAllFeedbacks() {
+  await requireAdmin();
+
   try {
     await connectDB();
     // Urutkan dari yang terbaru (descending)
